@@ -81,9 +81,9 @@ jobs:
           repo sync -c -j8 --fail-fast --no-clone-bundle --retry-fetches=3
           if ! git -C common cat-file -e "${KERNEL_REF}^{commit}" 2>/dev/null; then
             echo "fetching $KERNEL_REF"
-            git -C common fetch --depth=1 origin "$KERNEL_REF"
+            git -C common fetch --depth=1 https://android.googlesource.com/kernel/common "$KERNEL_REF"
           fi
-          git -C common checkout --detach "$KERNEL_REF"
+          git -C common checkout --detach FETCH_HEAD 2>/dev/null || git -C common checkout --detach "$KERNEL_REF"
           echo "kernel commit: $(git -C common rev-parse HEAD)"
           head -6 common/Makefile | grep -E 'VERSION|PATCHLEVEL|SUBLEVEL'
 
