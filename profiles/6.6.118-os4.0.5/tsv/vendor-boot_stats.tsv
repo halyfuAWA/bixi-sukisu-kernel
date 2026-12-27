@@ -1,0 +1,9 @@
+0xc5887f19	__of_get_address	boot_stats
+0x92997ed8	_printk	boot_stats
+0xedc03953	iounmap	boot_stats
+0x0c1a5ee3	log_post_read_mmio	boot_stats
+0x6b722180	log_read_mmio	boot_stats
+0x4e276f37	module_layout	boot_stats
+0x21e562ca	of_find_compatible_node	boot_stats
+0x8c998806	of_iomap	boot_stats
+0x94c5c4a4	of_property_read_variable_u32_array	boot_stats
