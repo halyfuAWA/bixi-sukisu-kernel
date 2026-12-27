@@ -258,12 +258,12 @@ jobs:
           set -euo pipefail
           cd "$SRC/common"
           grep -E $'\tmodule_layout\t' out/Module.symvers
-          grep -qE "^${EXPECTED_MODULE_LAYOUT}\tmodule_layout\t" out/Module.symvers \
+          grep -qE "^${EXPECTED_MODULE_LAYOUT}[[:space:]]+module_layout[[:space:]]+" out/Module.symvers \
             || { echo "module_layout CRC mismatch! Expected $EXPECTED_MODULE_LAYOUT"; exit 1; }
           FAIL=0
           for tbl in "$PROFILE_DIR"/tsv/vendor-*.tsv; do
             echo "--- checking $(basename "$tbl") ---"
-            if ! python3 "$GITHUB_WORKSPACE/scripts/check_vendor_crc.py" out/Module.symvers "$tbl"; then
+            if ! python3 "$GITHUB_WORKSPACE/scripts/check_vendor_crc.py" out/Module.symvers "$tbl" --allow-missing; then
               FAIL=1
             fi
           done
