@@ -269,17 +269,24 @@ jobs:
           done
           [ "$FAIL" -eq 0 ] || { echo "Vendor CRC gate FAILED"; exit 1; }
 
-      - name: Apply KPM post-link patch (patch_linux)
+      - name: Apply KPM post-link patch (kptools-linux + kpimg)
         if: inputs.enable_kpm == '1'
         run: |
           set -euo pipefail
           mkdir -p "$DIST"
           cp "$SRC/common/out/arch/arm64/boot/Image" "$DIST/Image-nokpm"
-          curl -fsSL "$KPM_PATCH_URL" -o /tmp/patch_linux
-          chmod +x /tmp/patch_linux
+          curl -fsSL "$KPM_KPTOOLS_URL" -o /tmp/kptools-linux
+          curl -fsSL "$KPM_KPIMG_URL" -o /tmp/kpimg
+          chmod +x /tmp/kptools-linux
           cd "$SRC/common/out/arch/arm64/boot"
-          /tmp/patch_linux Image
-          [ -f oImage ] || { echo "patch_linux did not produce oImage"; exit 1; }
+          ORIG_SZ=$(stat -c '%s' Image)
+          /tmp/kptools-linux -p -i Image -k /tmp/kpimg -o oImage
+          [ -f oImage ] || { echo "kptools-linux did not produce oImage"; exit 1; }
+          NEW_SZ=$(stat -c '%s' oImage)
+          echo "KPM size delta: $((NEW_SZ - ORIG_SZ)) bytes"
+          [ $((NEW_SZ - ORIG_SZ)) -gt 100000 ] || { echo "KPM payload missing (size delta too small)"; exit 1; }
+          /tmp/kptools-linux -l -i oImage | tee /tmp/kpm-verify.txt
+          grep -q 'patched=true' /tmp/kpm-verify.txt || { echo "kptools verify failed: patched!=true"; exit 1; }
           mv -f oImage Image
           echo "--- verify embedded stock cert after KPM patch ---"
           FPR=$(cat "$PROFILE_DIR/stock_gki_module_signing.fingerprint")
