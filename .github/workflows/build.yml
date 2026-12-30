@@ -118,6 +118,9 @@ jobs:
           set -euo pipefail
           cd "$SRC/common"
           git clone --branch "$SUKISU_BRANCH" "$SUKISU_REPO" KernelSU
+          if ! git -C KernelSU cat-file -e "${SUKISU_COMMIT}^{commit}" 2>/dev/null; then
+            git -C KernelSU fetch --depth=1 origin "$SUKISU_COMMIT"
+          fi
           git -C KernelSU checkout --detach "$SUKISU_COMMIT"
           echo "SukiSU commit: $(git -C KernelSU rev-parse HEAD)"
           ln -sf ../KernelSU/kernel drivers/kernelsu
